@@ -24,6 +24,9 @@ export const SITE = {
   phoneHref: "tel:+917773888365",
   emergencyPhone: "+91 77738 88365",
   emergencyHref: "tel:+917773888365",
+  // WhatsApp number for appointment and contact requests: country code + number,
+  // digits only (the format wa.me links need). Confirmed on WhatsApp by the hospital.
+  whatsapp: "917773888365",
   email: "info@ashwathhospital.com", // TODO: real email
   hours: "Mon - Sun : 24 Hours",
 

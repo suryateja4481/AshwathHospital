@@ -1,0 +1,5 @@
+node_modules
+dist
+photos-original
+.DS_Store
+.ssr

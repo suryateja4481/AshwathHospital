@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "./Icons.jsx";
 import { Button } from "./ui.jsx";
 import { DEPARTMENTS, SITE } from "../data/site.js";
+import { openWhatsApp, trackLead, whatsappUrl } from "../contactActions.js";
 
 /*
- * There is no server behind this site, so a submitted form is handed off to
- * the visitor's mail client with everything pre-filled. If a booking backend
- * is added later, replace the body of `submit()` with the API call - nothing
- * else in the component needs to change.
+ * There is no server behind this site, so a submitted form opens WhatsApp with
+ * the request typed in, addressed to the hospital (see contactActions.js). If a
+ * booking backend is added later, replace the body of `submit()` with the API
+ * call - nothing else in the component needs to change.
  */
 
 const EMPTY = {
@@ -25,6 +26,7 @@ export default function AppointmentModal({ open, onClose }) {
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
+  const [waLink, setWaLink] = useState("");
   const firstFieldRef = useRef(null);
   const dialogRef = useRef(null);
 
@@ -89,20 +91,18 @@ export default function AppointmentModal({ open, onClose }) {
     setErrors(next);
     if (Object.keys(next).length) return;
 
-    const lines = [
+    const url = whatsappUrl([
+      "Appointment request (from the website)",
       `Name: ${form.name}`,
       `Phone: ${form.phone}`,
       form.department && `Department: ${form.department}`,
       form.date && `Preferred date: ${form.date}`,
       form.message && `Message: ${form.message}`,
-    ].filter(Boolean);
+    ]);
 
-    const href =
-      `mailto:${SITE.email}` +
-      `?subject=${encodeURIComponent(`Appointment request - ${form.name}`)}` +
-      `&body=${encodeURIComponent(lines.join("\n"))}`;
-
-    window.location.href = href;
+    setWaLink(url);
+    trackLead("whatsapp", "appointment");
+    openWhatsApp(url);
     setSent(true);
   };
 
@@ -133,7 +133,7 @@ export default function AppointmentModal({ open, onClose }) {
               Book an Appointment
             </h2>
             <p className="mt-1 text-sm text-accent-100">
-              Tell us a little and our reception will call you back.
+              Fill in your details and send them to our reception on WhatsApp.
             </p>
           </div>
           <button
@@ -153,11 +153,15 @@ export default function AppointmentModal({ open, onClose }) {
             </span>
             <h3 className="mt-5 text-xl font-bold">Your request is ready to send</h3>
             <p className="mx-auto mt-2 max-w-sm text-[15px] text-ink-400">
-              We have opened your email app with the details filled in. If nothing opened, please
-              call us directly and we will book you in.
+              We have opened WhatsApp with your details filled in. Please press Send there and our
+              reception will confirm your appointment. If WhatsApp did not open, tap the button
+              below or call us.
             </p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-              <Button href={SITE.phoneHref} iconLeft="phone">
+              <Button href={waLink} external iconLeft="whatsapp">
+                Open WhatsApp
+              </Button>
+              <Button variant="outline" href={SITE.phoneHref} iconLeft="phone">
                 {SITE.phone}
               </Button>
               <Button variant="outline" onClick={onClose}>
@@ -247,8 +251,8 @@ export default function AppointmentModal({ open, onClose }) {
               />
             </div>
 
-            <Button type="submit" size="lg" icon="arrowRight" className="w-full">
-              Request Appointment
+            <Button type="submit" size="lg" iconLeft="whatsapp" className="w-full">
+              Send on WhatsApp
             </Button>
 
             <p className="text-center text-[13px] text-ink-400">

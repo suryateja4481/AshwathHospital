@@ -2,6 +2,7 @@ import { useState } from "react";
 import Icon from "../components/Icons.jsx";
 import { Button, PageBanner, Reveal, Section } from "../components/ui.jsx";
 import { DEPARTMENTS, SITE } from "../data/site.js";
+import { openWhatsApp, trackLead, whatsappUrl } from "../contactActions.js";
 
 const field =
   "w-full rounded-xl border border-ink-200 bg-white px-4 py-3 text-[15px] text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-accent-400 focus:ring-4 focus:ring-accent-50";
@@ -37,6 +38,7 @@ export default function Contact() {
   const [form, setForm] = useState({ name: "", phone: "", email: "", subject: "", message: "" });
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
+  const [waLink, setWaLink] = useState("");
 
   const set = (key) => (e) => {
     setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -53,22 +55,20 @@ export default function Contact() {
     setErrors(next);
     if (Object.keys(next).length) return;
 
-    // No backend on this site - hand the enquiry to the visitor's mail client.
-    const body = [
+    // No backend on this site - open WhatsApp with the enquiry typed in,
+    // addressed to the hospital (see contactActions.js).
+    const url = whatsappUrl([
+      "Enquiry (from the website)",
       `Name: ${form.name}`,
       `Phone: ${form.phone}`,
       form.email && `Email: ${form.email}`,
       form.subject && `Regarding: ${form.subject}`,
-      "",
-      form.message,
-    ]
-      .filter(Boolean)
-      .join("\n");
+      `Message: ${form.message}`,
+    ]);
 
-    window.location.href =
-      `mailto:${SITE.email}` +
-      `?subject=${encodeURIComponent(form.subject || `Enquiry from ${form.name}`)}` +
-      `&body=${encodeURIComponent(body)}`;
+    setWaLink(url);
+    trackLead("whatsapp", "contact");
+    openWhatsApp(url);
     setSent(true);
   };
 
@@ -132,16 +132,21 @@ export default function Contact() {
                     Your message is ready to send
                   </h3>
                   <p className="mt-2 text-[15px] text-ink-500">
-                    We have opened your email app with everything filled in. If nothing opened,
-                    please call us on{" "}
+                    We have opened WhatsApp with your message filled in. Please press Send there.
+                    If WhatsApp did not open, tap the button below or call us on{" "}
                     <a href={SITE.phoneHref} className="font-semibold underline">
                       {SITE.phone}
                     </a>
                     .
                   </p>
-                  <Button variant="outline" className="mt-5" onClick={() => setSent(false)}>
-                    Write another message
-                  </Button>
+                  <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
+                    <Button href={waLink} external iconLeft="whatsapp">
+                      Open WhatsApp
+                    </Button>
+                    <Button variant="outline" onClick={() => setSent(false)}>
+                      Write another message
+                    </Button>
+                  </div>
                 </div>
               ) : (
                 <form onSubmit={submit} className="mt-7 space-y-4" noValidate>
@@ -236,8 +241,8 @@ export default function Contact() {
                     )}
                   </div>
 
-                  <Button type="submit" size="lg" icon="arrowRight" className="w-full sm:w-auto">
-                    Send message
+                  <Button type="submit" size="lg" iconLeft="whatsapp" className="w-full sm:w-auto">
+                    Send on WhatsApp
                   </Button>
                 </form>
               )}
