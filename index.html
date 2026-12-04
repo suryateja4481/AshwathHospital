@@ -21,28 +21,36 @@
       rel="stylesheet"
     />
 
-    <!-- Google Analytics 4 (property "Ashwath Hospital", stream "Hospital website").
-         Page views on in-site navigation are counted by GA4's enhanced measurement
-         ("page changes based on browser history events"), so no extra code is needed. -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z0JJFVBQ89"></script>
+    <!-- Google Analytics 4 (G-Z0JJFVBQ89) and Meta Pixel (dataset "Ashwath Hospital
+         website", Health & wellness provider). Only on the live domain, so local
+         testing and previews are never counted. Page views on in-site navigation are
+         counted by GA4 enhanced measurement; contact clicks by src/tracking.js. -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag("js", new Date());
-      gtag("config", "G-Z0JJFVBQ89");
-    </script>
+      if (location.hostname === "ashwathhospital.com") {
+        // Google Analytics 4
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        gtag("js", new Date());
+        gtag("config", "G-Z0JJFVBQ89");
+        (function (d) {
+          var s = d.createElement("script");
+          s.async = true;
+          s.src = "https://www.googletagmanager.com/gtag/js?id=G-Z0JJFVBQ89";
+          d.head.appendChild(s);
+        })(document);
 
-    <!-- Meta Pixel (dataset "Ashwath Hospital website", category Health & wellness
-         provider). Sends page views and "Contact" clicks only - never anything a
-         patient types. -->
-    <script>
-      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-      n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-      n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;
-      t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-      document,"script","https://connect.facebook.net/en_US/fbevents.js");
-      fbq("init", "2079003469432168");
-      fbq("track", "PageView");
+        // Meta Pixel
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq("init", "2079003469432168");
+        fbq("track", "PageView");
+      }
     </script>
   </head>
   <body>
