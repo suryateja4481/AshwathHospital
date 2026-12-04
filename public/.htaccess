@@ -1,0 +1,24 @@
+# Prerendered pages (written by scripts/prerender.mjs during `npm run build`).
+# "/" is index.html; every other page is a flat file, so /about serves
+# about.html directly - no redirect to /about/ and no ".html" in the URL.
+# The list must match ROUTES in src/data/site.js; the build stops if it does not.
+#
+# HTTPS and www -> non-www redirects are set in Hostinger hPanel, not here.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^(about|departments|doctors|facilities|health-packages|patient-guide|contact)/?$ $1.html [L]
+</IfModule>
+
+# Any other URL that is not a real file is a genuine 404, not a copy of the
+# home page. 404.html is the site's own "page not found" screen (noindex).
+ErrorDocument 404 /404.html
+
+# Cache the fingerprinted build assets aggressively
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+</IfModule>
