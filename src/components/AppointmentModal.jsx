@@ -110,7 +110,7 @@ export default function AppointmentModal({ open, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center overflow-y-auto p-0 sm:items-center sm:p-6"
+      className="fixed inset-0 z-[60] flex justify-center overflow-y-auto p-0 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="appointment-title"
@@ -124,7 +124,10 @@ export default function AppointmentModal({ open, onClose }) {
 
       <div
         ref={dialogRef}
-        className="relative w-full max-w-lg rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+        // Auto margins, not items-center/items-end: they centre the card (or
+        // sit it at the bottom on phones) when it fits, but collapse to zero
+        // when it is taller than the screen, so its top is never cut off.
+        className="relative mt-auto w-full max-w-lg rounded-t-3xl bg-white shadow-2xl sm:mb-auto sm:rounded-3xl"
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-4 rounded-t-3xl bg-ink-900 px-6 py-5 text-white sm:px-8">
