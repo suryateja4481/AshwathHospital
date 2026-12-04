@@ -4,8 +4,10 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
 import "./index.css";
 import { injectStructuredData } from "./structuredData.js";
+import { startContactTracking } from "./tracking.js";
 
 injectStructuredData();
+startContactTracking();
 
 const root = document.getElementById("root");
 const app = (
